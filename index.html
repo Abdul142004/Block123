@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supply Chain Management on Hyperledger Fabric — Setup Guide</title>
+  <!-- Marked.js for GitHub-Flavored Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Highlight.js for clean syntax highlighting in code blocks -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1f2328;
+      --muted: #656d76;
+      --border: #d0d7de;
+      --subtle-bg: #f6f8fa;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --green: #1a7f37;
+      --green-hover: #116329;
+      --quote-border: #d0d7de;
+      --code-bg: #161b22;
+      --header-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      color: var(--fg);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+
+    /* Top Sticky Action Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--header-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .doc-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--fg);
+    }
+
+    .doc-badge span.tag {
+      background: #ddf4ff;
+      color: #0969da;
+      border: 1px solid rgba(9, 105, 218, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-pdf {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-pdf:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-txt {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-txt:hover {
+      background: var(--green-hover);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 960px;
+      margin: 32px auto 64px;
+      padding: 0 24px;
+    }
+
+    /* GitHub-Style Markdown Body */
+    .markdown-body {
+      font-size: 16px;
+      word-wrap: break-word;
+    }
+
+    .markdown-body h1 {
+      font-size: 2em;
+      padding-bottom: 0.3em;
+      border-bottom: 1px solid var(--border);
+      margin-top: 0;
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+
+    .markdown-body h2 {
+      font-size: 1.5em;
+      padding-bottom: 0.3em;
+      border-bottom: 1px solid var(--border);
+      margin-top: 32px;
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+
+    .markdown-body h3 {
+      font-size: 1.25em;
+      margin-top: 24px;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .markdown-body p {
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    .markdown-body ul, .markdown-body ol {
+      padding-left: 2em;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    .markdown-body li + li {
+      margin-top: 0.35em;
+    }
+
+    .markdown-body blockquote {
+      margin: 0 0 16px 0;
+      padding: 10px 16px;
+      color: var(--muted);
+      background: var(--subtle-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .markdown-body blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .markdown-body code {
+      padding: 0.2em 0.4em;
+      margin: 0;
+      font-size: 85%;
+      background-color: rgba(175, 184, 193, 0.22);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+    }
+
+    .code-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .markdown-body pre {
+      padding: 16px;
+      overflow: auto;
+      font-size: 85%;
+      line-height: 1.45;
+      background-color: var(--code-bg);
+      color: #e6edf3;
+      border-radius: 8px;
+      margin: 0;
+    }
+
+    .markdown-body pre code {
+      padding: 0;
+      margin: 0;
+      font-size: 100%;
+      background: transparent;
+      border-radius: 0;
+      color: inherit;
+    }
+
+    .copy-code-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e6edf3;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .copy-code-btn:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1f2328;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .btn-group {
+        width: 100%;
+      }
+      .btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="doc-badge">
+        <span class="tag">MD View</span>
+        <span>Hyperledger Fabric Setup Guide</span>
+      </div>
+      <div class="btn-group">
+        <!-- Button 1: Downloads the original .pdf directly -->
+        <a
+          class="btn btn-pdf"
+          href="./Supply-Chain-Management-Hyperledger-Fabric-Setup-Guide.pdf"
+          download="Supply Chain Management on Hyperledger Fabric Setup Guide.pdf"
+          onclick="showToast('Downloading original PDF...')"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"></path>
+            <path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"></path>
+          </svg>
+          Download PDF (.pdf)
+        </a>
+
+        <!-- Button 2: Downloads the converted PDF-to-TXT file -->
+        <button
+          type="button"
+          class="btn btn-txt"
+          onclick="downloadPdfAsTxt()"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M3.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073H3.75ZM2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm3.5 5.25a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 5.5 7Zm0 3a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z"></path>
+          </svg>
+          Download Converted TXT (.txt)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <article id="markdown-content" class="markdown-body"></article>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const RAW_MARKDOWN = "# Supply Chain Management on Hyperledger Fabric (WSL 2 \\+ Fabric CA \\+ Go)\n\nThis guide sets up a **fresh, isolated WSL 2 profile** (`UbuntuSupplyChain`) and a clean Linux account (`abdul`) on Windows to run a **Hyperledger Fabric** supply chain application with **Fabric CA**, **Docker**, **Docker Compose**, and **Go chaincode**.\n\nThe project covers:\n\n* Registering product batches on the ledger\n\n* Validating shipment quantities during transfers\n\n* Requiring the receiving party to confirm each handoff\n\n* Viewing full batch audit history\n\n* Locating recalled batches and blocking further dispatch\n\n> **Why a new WSL profile and clean paths?** Using a dedicated distribution name (`UbuntuSupplyChain`) and a clean Linux username (`abdul`) keeps exam practice isolated from prior WSL distributions. Keeping all workspace folders under `/home/abdul` (without spaces or hyphens in folder names) avoids slow `/mnt/c` cross-filesystem I/O and prevents broken shell paths.\n\n> **Practical reality check:** Network downloads (Docker APT packages, `install-fabric.sh`, and Go modules) and WSL 2 session states can vary across machines. Follow the verification checks after each step so you catch any issue immediately rather than mid-deployment.\n\n## Prerequisites\n\n* Windows 10 or Windows 11 (64-bit) with **Hardware Virtualization** enabled in BIOS/UEFI (`Virtualization: Enabled` in Task Manager \\> Performance \\> CPU)\n\n* Internet access for downloading WSL, Ubuntu, Docker packages, Go, and Hyperledger Fabric binaries/images\n\n## Step 1: Create a Fresh WSL 2 Profile (`UbuntuSupplyChain`)\n\nOpen **Windows PowerShell as Administrator** and run each command line by line:\n\n```sh\nwsl --install -d Ubuntu-24.04 --name UbuntuSupplyChain\nwsl --set-default-version 2\nwsl --list --verbose\n```\n\nIf Windows prompts you to restart your computer to finish enabling WSL or Virtual Machine Platform, **restart Windows**, then open **PowerShell** and launch your new profile:\n\n```sh\nwsl -d UbuntuSupplyChain\n```\n\nDuring first launch of `UbuntuSupplyChain`, create a clean Linux username and password with no spaces or hyphens:\n\n* **Username:** `abdul`\n\n* **Password:** *(enter and confirm your password)*\n\n### Verification \u2014 Step 1\n\nConfirm `UbuntuSupplyChain` is registered on WSL version `2` (from PowerShell) and your Linux shell is inside `/home/abdul`:\n\n```sh\ncd /home/abdul\npwd\nwhoami\n```\n\n## Step 2: Install Base Packages, Go, and Docker Engine\n\nInside the `UbuntuSupplyChain` terminal as `abdul`, run each command one by one:\n\n```sh\nsudo apt-get update\nsudo apt-get upgrade -y\nsudo apt-get install -y ca-certificates curl git gnupg golang-go jq\n```\n\nAdd Docker's official GPG key and APT repository using `/etc/os-release` (`VERSION_CODENAME`), avoiding `lsb-release` and malformed repository entries:\n\n```sh\nsudo install -m 0755 -d /etc/apt/keyrings\ncurl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg\nsudo chmod a+r /etc/apt/keyrings/docker.gpg\n. /etc/os-release && echo \"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu ${VERSION_CODENAME} stable\" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null\nsudo apt-get update\nsudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin\n```\n\nAdd `abdul` to the `docker` group and activate the new group membership in your current shell session (`usermod` updates `/etc/group` on disk, while `newgrp docker` applies it immediately without needing a full logout):\n\n```sh\nsudo usermod -aG docker \"$USER\"\nnewgrp docker\n```\n\nCreate a `docker-compose` wrapper so scripts that call `docker-compose` work seamlessly with Docker Compose v2:\n\n```sh\nprintf '#!/usr/bin/env bash\\nexec docker compose \"$@\"\\n' | sudo tee /usr/local/bin/docker-compose > /dev/null\nsudo chmod +x /usr/local/bin/docker-compose\n```\n\n### Verification \u2014 Step 2\n\nStart Docker, confirm `docker` appears in `groups` so `docker ps` can access `/var/run/docker.sock`, and run all tool version checks together:\n\n```sh\ngroups\nsudo service docker start\ndocker ps\ndocker --version && docker compose version && docker-compose version && go version && jq --version\n```\n\n## Step 3: Download Hyperledger Fabric, Fabric CA, and `fabric-samples`\n\nEnsure the Docker daemon is running, then create a clean workspace folder with no spaces or hyphens (`/home/abdul/fabriclab`):\n\n```sh\nsudo service docker start\nmkdir -p /home/abdul/fabriclab\ncd /home/abdul/fabriclab\ncurl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh\nchmod +x install-fabric.sh\n./install-fabric.sh binary docker samples\n```\n\nAdd Fabric binaries and `FABRIC_CFG_PATH` to `/home/abdul/.bashrc` using clean, unspaced paths:\n\n```sh\necho 'export PATH=\"$PATH:/home/abdul/fabriclab/fabric-samples/bin\"' >> /home/abdul/.bashrc\necho 'export FABRIC_CFG_PATH=\"/home/abdul/fabriclab/fabric-samples/config\"' >> /home/abdul/.bashrc\nsource /home/abdul/.bashrc\n```\n\n### Verification \u2014 Step 3\n\nRun all Fabric binary version checks together and verify the binaries directory and Docker images:\n\n```sh\npeer version && fabric-ca-client version && configtxgen --version\nls -la /home/abdul/fabriclab/fabric-samples/bin\ndocker images\n```\n\n## Step 4: Write the Go Supply Chain Chaincode\n\nCreate the Go chaincode directory at `/home/abdul/fabriclab/supplychaincc` (no spaces or hyphens in folder names) and remove any partial `main.go` before writing:\n\n```sh\nmkdir -p /home/abdul/fabriclab/supplychaincc\ncd /home/abdul/fabriclab/supplychaincc\nrm -f main.go\ngo mod init supplychaincc\ngo get github.com/hyperledger/fabric-contract-api-go@v1.2.2\n```\n\n> **Tip against terminal paste truncation (\\> 5 KB):** Windows Terminal / WSL prompts can drop or garble lines when pasting more than 5 KB at once. Write `main.go` in **two smaller blocks** (`Part 1` with `>` and `Part 2` with `>>`) so every line writes cleanly without triggering a multi-kilobyte paste warning.\n\n### Part 1 of `main.go` (Structs, Helpers, and `RegisterBatch`)\n\n```sh\ncat << 'EOF' > /home/abdul/fabriclab/supplychaincc/main.go\npackage main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"time\"\n\n\t\"github.com/hyperledger/fabric-contract-api-go/contractapi\"\n)\n\ntype SupplyChainContract struct {\n\tcontractapi.Contract\n}\n\ntype Batch struct {\n\tBatchID         string `json:\"batchId\"`\n\tSKU             string `json:\"sku\"`\n\tQuantity        int    `json:\"quantity\"`\n\tCurrentHolder   string `json:\"currentHolder\"`\n\tPendingReceiver string `json:\"pendingReceiver\"`\n\tPendingQuantity int    `json:\"pendingQuantity\"`\n\tStatus          string `json:\"status\"`\n\tRecallReason    string `json:\"recallReason\"`\n\tUpdatedAt       string `json:\"updatedAt\"`\n}\n\ntype BatchHistoryItem struct {\n\tTxID      string `json:\"txId\"`\n\tTimestamp string `json:\"timestamp\"`\n\tIsDelete  bool   `json:\"isDelete\"`\n\tValue     *Batch `json:\"value\"`\n}\n\nfunc (s *SupplyChainContract) batchExists(ctx contractapi.TransactionContextInterface, batchID string) (bool, error) {\n\tdata, err := ctx.GetStub().GetState(batchID)\n\tif err != nil {\n\t\treturn false, fmt.Errorf(\"failed to read batch %s: %w\", batchID, err)\n\t}\n\treturn data != nil, nil\n}\n\nfunc (s *SupplyChainContract) getBatchInternal(ctx contractapi.TransactionContextInterface, batchID string) (*Batch, error) {\n\tdata, err := ctx.GetStub().GetState(batchID)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"failed to get batch %s: %w\", batchID, err)\n\t}\n\tif data == nil {\n\t\treturn nil, fmt.Errorf(\"batch %s does not exist\", batchID)\n\t}\n\tvar batch Batch\n\tif err := json.Unmarshal(data, &batch); err != nil {\n\t\treturn nil, fmt.Errorf(\"failed to unmarshal batch %s: %w\", batchID, err)\n\t}\n\treturn &batch, nil\n}\n\nfunc (s *SupplyChainContract) putBatch(ctx contractapi.TransactionContextInterface, batch *Batch) error {\n\ttxTime, err := ctx.GetStub().GetTxTimestamp()\n\tif err == nil && txTime != nil {\n\t\tbatch.UpdatedAt = time.Unix(txTime.Seconds, int64(txTime.Nanos)).UTC().Format(time.RFC3339)\n\t} else {\n\t\tbatch.UpdatedAt = time.Now().UTC().Format(time.RFC3339)\n\t}\n\n\tpayload, err := json.Marshal(batch)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"failed to marshal batch %s: %w\", batch.BatchID, err)\n\t}\n\treturn ctx.GetStub().PutState(batch.BatchID, payload)\n}\n\nfunc (s *SupplyChainContract) RegisterBatch(\n\tctx contractapi.TransactionContextInterface,\n\tbatchID string,\n\tsku string,\n\tquantity int,\n\tholder string,\n) (*Batch, error) {\n\tif batchID == \"\" || sku == \"\" || holder == \"\" {\n\t\treturn nil, fmt.Errorf(\"batchID, sku, and holder are required\")\n\t}\n\texists, err := s.batchExists(ctx, batchID)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif exists {\n\t\treturn nil, fmt.Errorf(\"batch %s already exists\", batchID)\n\t}\n\tif quantity <= 0 {\n\t\treturn nil, fmt.Errorf(\"quantity must be greater than 0\")\n\t}\n\n\tbatch := &Batch{\n\t\tBatchID:         batchID,\n\t\tSKU:             sku,\n\t\tQuantity:        quantity,\n\t\tCurrentHolder:   holder,\n\t\tPendingReceiver: \"\",\n\t\tPendingQuantity: 0,\n\t\tStatus:          \"ACTIVE\",\n\t\tRecallReason:    \"\",\n\t}\n\n\tif err := s.putBatch(ctx, batch); err != nil {\n\t\treturn nil, err\n\t}\n\treturn batch, nil\n}\nEOF\n```\n\n### Part 2 of `main.go` (Transfers, Recall, Queries, and `main()`)\n\n```sh\ncat << 'EOF' >> /home/abdul/fabriclab/supplychaincc/main.go\n\nfunc (s *SupplyChainContract) InitiateTransfer(\n\tctx contractapi.TransactionContextInterface,\n\tbatchID string,\n\treceiver string,\n\ttransferQty int,\n) (*Batch, error) {\n\tbatch, err := s.getBatchInternal(ctx, batchID)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif batch.Status == \"RECALLED\" {\n\t\treturn nil, fmt.Errorf(\"batch %s is RECALLED; further dispatch is blocked\", batchID)\n\t}\n\tif transferQty <= 0 || transferQty > batch.Quantity {\n\t\treturn nil, fmt.Errorf(\"invalid transfer quantity %d for batch %s with available quantity %d\", transferQty, batchID, batch.Quantity)\n\t}\n\n\tbatch.PendingReceiver = receiver\n\tbatch.PendingQuantity = transferQty\n\tbatch.Status = \"PENDING_TRANSFER\"\n\n\tif err := s.putBatch(ctx, batch); err != nil {\n\t\treturn nil, err\n\t}\n\treturn batch, nil\n}\n\nfunc (s *SupplyChainContract) ConfirmTransfer(\n\tctx contractapi.TransactionContextInterface,\n\tbatchID string,\n\treceiver string,\n) (*Batch, error) {\n\tbatch, err := s.getBatchInternal(ctx, batchID)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif batch.Status == \"RECALLED\" {\n\t\treturn nil, fmt.Errorf(\"batch %s is RECALLED; transfer confirmation is blocked\", batchID)\n\t}\n\tif batch.Status != \"PENDING_TRANSFER\" {\n\t\treturn nil, fmt.Errorf(\"batch %s is not awaiting transfer confirmation\", batchID)\n\t}\n\tif batch.PendingReceiver != receiver {\n\t\treturn nil, fmt.Errorf(\"expected receiver %s, got %s\", batch.PendingReceiver, receiver)\n\t}\n\n\tbatch.CurrentHolder = receiver\n\tbatch.Quantity = batch.PendingQuantity\n\tbatch.PendingReceiver = \"\"\n\tbatch.PendingQuantity = 0\n\tbatch.Status = \"DELIVERED\"\n\n\tif err := s.putBatch(ctx, batch); err != nil {\n\t\treturn nil, err\n\t}\n\treturn batch, nil\n}\n\nfunc (s *SupplyChainContract) RecallBatch(\n\tctx contractapi.TransactionContextInterface,\n\tbatchID string,\n\treason string,\n) (*Batch, error) {\n\tbatch, err := s.getBatchInternal(ctx, batchID)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\tbatch.Status = \"RECALLED\"\n\tbatch.RecallReason = reason\n\tbatch.PendingReceiver = \"\"\n\tbatch.PendingQuantity = 0\n\n\tif err := s.putBatch(ctx, batch); err != nil {\n\t\treturn nil, err\n\t}\n\treturn batch, nil\n}\n\nfunc (s *SupplyChainContract) ReadBatch(\n\tctx contractapi.TransactionContextInterface,\n\tbatchID string,\n) (*Batch, error) {\n\treturn s.getBatchInternal(ctx, batchID)\n}\n\nfunc (s *SupplyChainContract) GetRecalledBatches(\n\tctx contractapi.TransactionContextInterface,\n) ([]*Batch, error) {\n\tqueryString := `{\"selector\":{\"status\":\"RECALLED\"}}`\n\tresultsIterator, err := ctx.GetStub().GetQueryResult(queryString)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"failed to query recalled batches: %w\", err)\n\t}\n\tdefer resultsIterator.Close()\n\n\tvar recalled []*Batch\n\tfor resultsIterator.HasNext() {\n\t\tqueryResponse, err := resultsIterator.Next()\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tvar batch Batch\n\t\tif err := json.Unmarshal(queryResponse.Value, &batch); err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\trecalled = append(recalled, &batch)\n\t}\n\treturn recalled, nil\n}\n\nfunc (s *SupplyChainContract) GetBatchHistory(\n\tctx contractapi.TransactionContextInterface,\n\tbatchID string,\n) ([]BatchHistoryItem, error) {\n\thistoryIterator, err := ctx.GetStub().GetHistoryForKey(batchID)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"failed to get history for batch %s: %w\", batchID, err)\n\t}\n\tdefer historyIterator.Close()\n\n\tvar history []BatchHistoryItem\n\tfor historyIterator.HasNext() {\n\t\tmod, err := historyIterator.Next()\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\titem := BatchHistoryItem{\n\t\t\tTxID:     mod.TxId,\n\t\t\tIsDelete: mod.IsDelete,\n\t\t}\n\t\tif mod.Timestamp != nil {\n\t\t\titem.Timestamp = time.Unix(mod.Timestamp.Seconds, int64(mod.Timestamp.Nanos)).UTC().Format(time.RFC3339)\n\t\t}\n\t\tif !mod.IsDelete && len(mod.Value) > 0 {\n\t\t\tvar batch Batch\n\t\t\tif err := json.Unmarshal(mod.Value, &batch); err == nil {\n\t\t\t\titem.Value = &batch\n\t\t\t}\n\t\t}\n\t\thistory = append(history, item)\n\t}\n\treturn history, nil\n}\n\nfunc main() {\n\tchaincode, err := contractapi.NewChaincode(new(SupplyChainContract))\n\tif err != nil {\n\t\tpanic(fmt.Sprintf(\"Error creating supply chain chaincode: %v\", err))\n\t}\n\tif err := chaincode.Start(); err != nil {\n\t\tpanic(fmt.Sprintf(\"Error starting supply chain chaincode: %v\", err))\n\t}\n}\nEOF\n```\n\nTidy modules, vendor dependencies so Docker builds offline cleanly, and run a test build to verify compilation:\n\n```sh\ncd /home/abdul/fabriclab/supplychaincc\ngo mod tidy\ngo mod vendor\ngo build . && rm -f supplychaincc\n```\n\n### Verification \u2014 Step 4\n\nConfirm `main.go` compiles cleanly and `vendor/` is populated before deploying to Fabric:\n\n```sh\ncd /home/abdul/fabriclab/supplychaincc\ngo vet ./...\nls -la /home/abdul/fabriclab/supplychaincc/vendor\n```\n\n## Step 5: Start Fabric Network with Fabric CA and Deploy Chaincode\n\nMake sure Docker is running, reset any previous test network state, create channel `supplychain` with **Fabric CA** (`-ca`) and CouchDB (`-s couchdb`), and deploy `supplychaincc`:\n\n```sh\nsudo service docker start\ncd /home/abdul/fabriclab/fabric-samples/test-network\n./network.sh down\n./network.sh up createChannel -ca -c supplychain -s couchdb\n./network.sh deployCC -c supplychain -ccn supplychaincc -ccp /home/abdul/fabriclab/supplychaincc -ccl go\n```\n\n### Verification \u2014 Step 5\n\nConfirm the Fabric/CA/CouchDB containers are running and the chaincode definition is committed on `supplychain`:\n\n```sh\ndocker ps --format \"table {{.Names}}\\t{{.Status}}\\t{{.Ports}}\"\nexport PATH=\"/home/abdul/fabriclab/fabric-samples/bin:$PATH\"\nexport FABRIC_CFG_PATH=\"/home/abdul/fabriclab/fabric-samples/config\"\nexport CORE_PEER_TLS_ENABLED=true\nexport CORE_PEER_LOCALMSPID=\"Org1MSP\"\nexport CORE_PEER_ADDRESS=\"localhost:7051\"\nexport CORE_PEER_MSPCONFIGPATH=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp\"\nexport CORE_PEER_TLS_ROOTCERT_FILE=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt\"\npeer lifecycle chaincode querycommitted --channelID supplychain --name supplychaincc\n```\n\n## Step 6: Run Transactions and Inspect Clean Output\n\nCreate helper scripts `env_org1.sh` and `env_org2.sh` inside `/home/abdul/fabriclab/fabric-samples/test-network` with explicit paths and automatic discovery of `ORDERER_CA`:\n\n```sh\ncd /home/abdul/fabriclab/fabric-samples/test-network\n\ncat << 'EOF' > /home/abdul/fabriclab/fabric-samples/test-network/env_org1.sh\nexport PATH=\"/home/abdul/fabriclab/fabric-samples/bin:$PATH\"\nexport FABRIC_CFG_PATH=\"/home/abdul/fabriclab/fabric-samples/config\"\nexport CORE_PEER_TLS_ENABLED=true\nexport CORE_PEER_LOCALMSPID=\"Org1MSP\"\nexport CORE_PEER_ADDRESS=\"localhost:7051\"\nexport CORE_PEER_MSPCONFIGPATH=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp\"\nexport CORE_PEER_TLS_ROOTCERT_FILE=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt\"\nexport ORG1_TLS=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt\"\nexport ORG2_TLS=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls/ca.crt\"\nexport ORDERER_CA=$(find \"/home/abdul/fabriclab/fabric-samples/test-network/organizations/ordererOrganizations\" -type f \\( -name \"*.pem\" -o -name \"*.crt\" \\) | grep -E \"tlscacerts|ca\\.crt\" | head -n 1)\necho \"Active identity: Org1MSP (peer0.org1:7051)\"\nEOF\n\ncat << 'EOF' > /home/abdul/fabriclab/fabric-samples/test-network/env_org2.sh\nexport PATH=\"/home/abdul/fabriclab/fabric-samples/bin:$PATH\"\nexport FABRIC_CFG_PATH=\"/home/abdul/fabriclab/fabric-samples/config\"\nexport CORE_PEER_TLS_ENABLED=true\nexport CORE_PEER_LOCALMSPID=\"Org2MSP\"\nexport CORE_PEER_ADDRESS=\"localhost:9051\"\nexport CORE_PEER_MSPCONFIGPATH=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org2.example.com/users/Admin@org2.example.com/msp\"\nexport CORE_PEER_TLS_ROOTCERT_FILE=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls/ca.crt\"\nexport ORG1_TLS=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt\"\nexport ORG2_TLS=\"/home/abdul/fabriclab/fabric-samples/test-network/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls/ca.crt\"\nexport ORDERER_CA=$(find \"/home/abdul/fabriclab/fabric-samples/test-network/organizations/ordererOrganizations\" -type f \\( -name \"*.pem\" -o -name \"*.crt\" \\) | grep -E \"tlscacerts|ca\\.crt\" | head -n 1)\necho \"Active identity: Org2MSP (peer0.org2:9051)\"\nEOF\n```\n\nLoad `Org1MSP`, verify `ORDERER_CA` resolves to an existing file, and define a `cc_invoke` helper function that pauses briefly after each invoke so blocks commit before the next transaction:\n\n```sh\nsource /home/abdul/fabriclab/fabric-samples/test-network/env_org1.sh\ntest -f \"$ORDERER_CA\" && echo \"CA OK: $ORDERER_CA\"\n\ncc_invoke() {\n  local args_json=\"$1\"\n  peer chaincode invoke \\\n    -o localhost:7050 \\\n    --ordererTLSHostnameOverride orderer.example.com \\\n    --tls \\\n    --cafile \"$ORDERER_CA\" \\\n    -C supplychain \\\n    -n supplychaincc \\\n    --peerAddresses localhost:7051 \\\n    --tlsRootCertFiles \"$ORG1_TLS\" \\\n    --peerAddresses localhost:9051 \\\n    --tlsRootCertFiles \"$ORG2_TLS\" \\\n    -c \"$args_json\"\n  sleep 2\n}\n```\n\n### 1\\. Register a Batch and Initiate Transfer (`Org1MSP`)\n\n```sh\ncc_invoke '{\"function\":\"RegisterBatch\",\"Args\":[\"BATCH101\",\"MEDSKU01\",\"300\",\"Org1MSP\"]}'\ncc_invoke '{\"function\":\"InitiateTransfer\",\"Args\":[\"BATCH101\",\"Org2MSP\",\"300\"]}'\n```\n\n### 2\\. Confirm Handoff (`Org2MSP`)\n\n```sh\nsource /home/abdul/fabriclab/fabric-samples/test-network/env_org2.sh\ncc_invoke '{\"function\":\"ConfirmTransfer\",\"Args\":[\"BATCH101\",\"Org2MSP\"]}'\n```\n\n### 3\\. Recall Batch, Inspect Recalled Batches, and View Clean Audit History\n\n```sh\ncc_invoke '{\"function\":\"RecallBatch\",\"Args\":[\"BATCH101\",\"Temperature deviation recorded\"]}'\npeer chaincode query -C supplychain -n supplychaincc -c '{\"function\":\"GetRecalledBatches\",\"Args\":[]}' | jq .\npeer chaincode query -C supplychain -n supplychaincc -c '{\"function\":\"GetBatchHistory\",\"Args\":[\"BATCH101\"]}' | jq .\npeer chaincode query -C supplychain -n supplychaincc -c '{\"function\":\"GetBatchHistory\",\"Args\":[\"BATCH101\"]}' | jq -r 'reverse[] | \"\\(.timestamp) | \\(.value.status) | Holder: \\(.value.currentHolder) | Qty: \\(.value.quantity) | Tx: \\(.txId[0:10])...\"'\n```\n\n### Verification \u2014 Step 6\n\nConfirm `BATCH101` reflects `RECALLED` status with `Org2MSP` as `currentHolder` and that attempting a transfer on a recalled batch is rejected:\n\n```sh\npeer chaincode query -C supplychain -n supplychaincc -c '{\"function\":\"ReadBatch\",\"Args\":[\"BATCH101\"]}' | jq .\npeer chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride orderer.example.com --tls --cafile \"$ORDERER_CA\" -C supplychain -n supplychaincc --peerAddresses localhost:7051 --tlsRootCertFiles \"$ORG1_TLS\" --peerAddresses localhost:9051 --tlsRootCertFiles \"$ORG2_TLS\" -c '{\"function\":\"InitiateTransfer\",\"Args\":[\"BATCH101\",\"Org2MSP\",\"100\"]}'\n```\n\n**Expected `ReadBatch` JSON Output:**\n\n```json\n{\n  \"batchId\": \"BATCH101\",\n  \"sku\": \"MEDSKU01\",\n  \"quantity\": 300,\n  \"currentHolder\": \"Org2MSP\",\n  \"pendingReceiver\": \"\",\n  \"pendingQuantity\": 0,\n  \"status\": \"RECALLED\",\n  \"recallReason\": \"Temperature deviation recorded\",\n  \"updatedAt\": \"2026-12-14T12:05:05Z\"\n}\n```\n\n**Expected Blocked Transfer Error:**\n\n```\nError: endorsement failure during invoke. response: status:500 message:\"batch BATCH101 is RECALLED; further dispatch is blocked\"\n```\n\n## Step 7: Tear Down the Network and Shut Down Cleanly\n\nWhen you finish demonstrating or practicing your practical exam, shut down the Hyperledger Fabric network, remove leftover chaincode containers/images, and close WSL cleanly.\n\n### 1\\. Stop Fabric Network, Containers, and Volumes (`UbuntuSupplyChain`)\n\nRun inside your `abdul` Ubuntu shell:\n\n```sh\ncd /home/abdul/fabriclab/fabric-samples/test-network\n./network.sh down\nrm -f env_org1.sh env_org2.sh supplychaincc.tar.gz\ndocker ps -a\ndocker volume prune -f\n```\n\n*(Optional)* Remove built chaincode Docker images so the next run rebuilds fresh:\n\n```sh\ndocker rmi $(docker images -q \"dev-peer*\") 2>/dev/null || true\n```\n\n### 2\\. Exit Ubuntu and Shut Down WSL 2 (`Windows PowerShell`)\n\nType `exit` in Ubuntu to return to Windows PowerShell, then shut down WSL 2:\n\n```sh\nexit\n```\n\nIn **Windows PowerShell**:\n\n```powershell\nwsl --shutdown\nwsl --list --verbose\n```\n\n&nbsp;\n\n*(Optional \u2014 Complete Reset)* If you ever want to delete the entire `UbuntuSupplyChain` WSL profile and start completely from scratch at Step 1:\n\n```powershell\nwsl --unregister UbuntuSupplyChain\n```\n\n&nbsp;\n\n### Verification \u2014 Step 7\n\nConfirm no Fabric containers remain running (`docker ps -a` shows empty) and `wsl --list --verbose` reports `Stopped` under **STATE**.";
+    const CONVERTED_PDF_TXT = "=== Page 1 ===\nHYPERLEDGER FABRIC PRACTICAL SETUP & VERIFICATION MANUAL\nSupply Chain Management on Hyperledger Fabric (WSL 2\n+ Fabric CA + Go)\nEnd-to-end deployment guide using isolated WSL profile UbuntuSupplyChain and user abdul\nThis guide sets up a fresh, isolated WSL 2 profile (UbuntuSupplyChain) and a clean Linux account\n(abdul) on Windows to run a Hyperledger Fabric supply chain application with Fabric CA, Docker,\nDocker Compose, and Go chaincode.\nRegistering product batches on the ledger\nValidating shipment quantities during transfers\nRequiring the receiving party to confirm each handoff\nViewing full batch audit history\nLocating recalled batches and blocking further dispatch\nComponent Configured Value Purpose\nWSL\nDistribution\nUbuntuSupplyChain (Ubuntu 24.04, WSL\n2) Isolated Linux environment on Windows\nLinux User &\nHome abdul (/home/abdul) Unspaced workspace paths avoiding\n/mnt/c overhead\nChannel &\nState DB\nsupplychain with CouchDB (-s\ncouchdb)\nSupports rich JSON selector queries\n(GetRecalledBatches)\nChaincode supplychaincc (Go, fabric-\ncontract-api-go@v1.2.2)\nBatch lifecycle, transfer verification, recall,\nand audit history\nWhy a new WSL profile and clean paths? Using a dedicated distribution name\n(UbuntuSupplyChain) and a clean Linux username (abdul) keeps exam practice isolated from\nprior WSL distributions. Keeping all workspace folders under /home/abdul (without spaces or\nhyphens in folder names) avoids slow /mnt/c cross-filesystem I/O and prevents broken shell paths.\nPractical reality check: Network downloads (Docker APT packages, install-fabric.sh, and Go\nmodules) and WSL 2 session states can vary across machines. Follow the verification checks after\neach step so you catch any issue immediately rather than mid-deployment.\nPrerequisites\nWindows 10 or Windows 11 (64-bit) with Hardware Virtualization enabled in BIOS/UEFI\n(Virtualization: Enabled in Task Manager > Performance > CPU)\nInternet access for downloading WSL, Ubuntu, Docker packages, Go, and Hyperledger Fabric\nbinaries/images\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 1 of 12\n\n=== Page 2 ===\nStep 1: Create a Fresh WSL 2 Profile (UbuntuSupplyChain)\nOpen Windows PowerShell as Administrator and run each command line by line:\nwsl --install -d Ubuntu-24.04 --name UbuntuSupplyChain\nwsl --set-default-version 2\nwsl --list --verbose\nIf Windows prompts you to restart your computer to finish enabling WSL or Virtual Machine Platform,\nrestart Windows, then open PowerShell and launch your new profile:\nwsl -d UbuntuSupplyChain\nDuring first launch of UbuntuSupplyChain, create a clean Linux username and password with no\nspaces or hyphens: Username abdul, Password (enter and confirm your password).\nVerification \u2014 Step 1\nConfirm UbuntuSupplyChain is registered on WSL version 2 (from PowerShell) and your Linux shell\nis inside /home/abdul:\ncd /home/abdul\npwd\nwhoami\nStep 2: Install Base Packages, Go, and Docker Engine\nInside the UbuntuSupplyChain terminal as abdul, run each command one by one:\nsudo apt-get update\nsudo apt-get upgrade -y\nsudo apt-get install -y ca-certificates curl git gnupg golang-go jq\nAdd Docker's o\ufb03cial GPG key and APT repository using /etc/os-release (VERSION_CODENAME),\navoiding lsb-release and malformed repository entries:\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 2 of 12\n\n=== Page 3 ===\nsudo install -m 0755 -d /etc/apt/keyrings\ncurl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o \n/etc/apt/keyrings/docker.gpg\nsudo chmod a+r /etc/apt/keyrings/docker.gpg\n. /etc/os-release && echo \"deb [arch=$(dpkg --print-architecture) signed-\nby=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \n${VERSION_CODENAME} stable\" | sudo tee /etc/apt/sources.list.d/docker.list > \n/dev/null\nsudo apt-get update\nsudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin \ndocker-compose-plugin\nAdd abdul to the docker group and activate the new group membership in your current shell\nsession (usermod updates /etc/group on disk, while newgrp docker applies it immediately\nwithout needing a full logout):\nsudo usermod -aG docker \"$USER\"\nnewgrp docker\nCreate a docker-compose wrapper so scripts that call docker-compose work seamlessly with\nDocker Compose v2:\nprintf '#!/usr/bin/env bash\\nexec docker compose \"$@\"\\n' | sudo tee \n/usr/local/bin/docker-compose > /dev/null\nsudo chmod +x /usr/local/bin/docker-compose\nVerification \u2014 Step 2\nStart Docker, confirm docker appears in groups so docker ps can access\n/var/run/docker.sock, and run all tool version checks together:\ngroups\nsudo service docker start\ndocker ps\ndocker --version && docker compose version && docker-compose version && go version \n&& jq --version\nStep 3: Download Hyperledger Fabric, Fabric CA, and fabric-samples\nEnsure the Docker daemon is running, then create a clean workspace folder with no spaces or\nhyphens (/home/abdul/fabriclab):\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 3 of 12\n\n=== Page 4 ===\nsudo service docker start\nmkdir -p /home/abdul/fabriclab\ncd /home/abdul/fabriclab\ncurl -sSLO \nhttps://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-\nfabric.sh\nchmod +x install-fabric.sh\n./install-fabric.sh binary docker samples\nAdd Fabric binaries and FABRIC_CFG_PATH to /home/abdul/.bashrc using clean, unspaced paths:\necho 'export PATH=\"$PATH:/home/abdul/fabriclab/fabric-samples/bin\"' >> \n/home/abdul/.bashrc\necho 'export FABRIC_CFG_PATH=\"/home/abdul/fabriclab/fabric-samples/config\"' >> \n/home/abdul/.bashrc\nsource /home/abdul/.bashrc\nVerification \u2014 Step 3\nRun all Fabric binary version checks together and verify the binaries directory and Docker images:\npeer version && fabric-ca-client version && configtxgen --version\nls -la /home/abdul/fabriclab/fabric-samples/bin\ndocker images\nStep 4: Write the Go Supply Chain Chaincode\nCreate the Go chaincode directory at /home/abdul/fabriclab/supplychaincc (no spaces or\nhyphens in folder names) and remove any partial main.go before writing:\nmkdir -p /home/abdul/fabriclab/supplychaincc\ncd /home/abdul/fabriclab/supplychaincc\nrm -f main.go\ngo mod init supplychaincc\ngo get github.com/hyperledger/fabric-contract-api-go@v1.2.2\nTip against terminal paste truncation (> 5 KB): Windows Terminal / WSL prompts can drop or garble\nlines when pasting more than 5 KB at once. Write main.go in two smaller blocks (Part 1 with >\nand Part 2 with >>) so every line writes cleanly without triggering a multi-kilobyte paste warning.\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 4 of 12\n\n=== Page 5 ===\nPart 1 of main.go (Structs, Helpers, and RegisterBatch)\ncat << 'EOF' > /home/abdul/fabriclab/supplychaincc/main.go\npackage main\nimport (\n\"encoding/json\"\n\"fmt\"\n\"time\"\n\"github.com/hyperledger/fabric-contract-api-go/contractapi\"\n)\ntype SupplyChainContract struct {\ncontractapi.Contract\n}\ntype Batch struct {\nBatchID         string `json:\"batchId\"`\nSKU             string `json:\"sku\"`\nQuantity        int    `json:\"quantity\"`\nCurrentHolder   string `json:\"currentHolder\"`\nPendingReceiver string `json:\"pendingReceiver\"`\nPendingQuantity int    `json:\"pendingQuantity\"`\nStatus          string `json:\"status\"`\nRecallReason    string `json:\"recallReason\"`\nUpdatedAt       string `json:\"updatedAt\"`\n}\ntype BatchHistoryItem struct {\nTxID      string `json:\"txId\"`\nTimestamp string `json:\"timestamp\"`\nIsDelete  bool   `json:\"isDelete\"`\nValue     *Batch `json:\"value\"`\n}\nfunc (s *SupplyChainContract) batchExists(ctx \ncontractapi.TransactionContextInterface, batchID string) (bool, error) {\ndata, err := ctx.GetStub().GetState(batchID)\nif err != nil {\nreturn false, fmt.Errorf(\"failed to read batch %s: %w\", batchID, \nerr)\n}\nreturn data != nil, nil\n}\nfunc (s *SupplyChainContract) getBatchInternal(ctx \ncontractapi.TransactionContextInterface, batchID string) (*Batch, error) {\ndata, err := ctx.GetStub().GetState(batchID)\nif err != nil {\nreturn nil, fmt.Errorf(\"failed to get batch %s: %w\", batchID, err)\n}\nif data == nil {\nreturn nil, fmt.Errorf(\"batch %s does not exist\", batchID)\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 5 of 12\n\n=== Page 6 ===\nPart 2 of main.go (Transfers, Recall, Queries, and main())\ncat << 'EOF' >> /home/abdul/fabriclab/supplychaincc/main.go\nfunc (s *SupplyChainContract) InitiateTransfer(\nctx contractapi.TransactionContextInterface,\nbatchID string,\nreceiver string,\ntransferQty int,\n) (*Batch, error) {\nbatch, err := s.getBatchInternal(ctx, batchID)\nif err != nil {\nreturn nil, err\n}\nif batch.Status == \"RECALLED\" {\nreturn nil, fmt.Errorf(\"batch %s is RECALLED; further dispatch is \nblocked\", batchID)\n}\nif transferQty <= 0 || transferQty > batch.Quantity {\nreturn nil, fmt.Errorf(\"invalid transfer quantity %d for batch %s \nwith available quantity %d\", transferQty, batchID, batch.Quantity)\n}\nbatch.PendingReceiver = receiver\nbatch.PendingQuantity = transferQty\nbatch.Status = \"PENDING_TRANSFER\"\nif err := s.putBatch(ctx, batch); err != nil {\nreturn nil, err\n}\nreturn batch, nil\n}\nfunc (s *SupplyChainContract) ConfirmTransfer(\nctx contractapi.TransactionContextInterface,\nbatchID string,\nreceiver string,\n) (*Batch, error) {\nbatch, err := s.getBatchInternal(ctx, batchID)\nif err != nil {\nreturn nil, err\n}\nif batch.Status == \"RECALLED\" {\nreturn nil, fmt.Errorf(\"batch %s is RECALLED; transfer \nconfirmation is blocked\", batchID)\n}\nif batch.Status != \"PENDING_TRANSFER\" {\nreturn nil, fmt.Errorf(\"batch %s is not awaiting transfer \nconfirmation\", batchID)\n}\nif batch.PendingReceiver != receiver {\nreturn nil, fmt.Errorf(\"expected receiver %s, got %s\", \nbatch.PendingReceiver, receiver)\n}\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 6 of 12\n\n=== Page 7 ===\nTidy modules, vendor dependencies so Docker builds o\ufb04ine cleanly, and run a test build to verify\ncompilation:\ncd /home/abdul/fabriclab/supplychaincc\ngo mod tidy\ngo mod vendor\ngo build . && rm -f supplychaincc\nVerification \u2014 Step 4\nConfirm main.go compiles cleanly and vendor/ is populated before deploying to Fabric:\ncd /home/abdul/fabriclab/supplychaincc\ngo vet ./...\nls -la /home/abdul/fabriclab/supplychaincc/vendor\nStep 5: Start Fabric Network with Fabric CA and Deploy Chaincode\nMake sure Docker is running, reset any previous test network state, create channel supplychain\nwith Fabric CA (-ca) and CouchDB (-s couchdb), and deploy supplychaincc:\nsudo service docker start\ncd /home/abdul/fabriclab/fabric-samples/test-network\n./network.sh down\n./network.sh up createChannel -ca -c supplychain -s couchdb\n./network.sh deployCC -c supplychain -ccn supplychaincc -ccp \n/home/abdul/fabriclab/supplychaincc -ccl go\nVerification \u2014 Step 5\nConfirm the Fabric/CA/CouchDB containers are running and the chaincode definition is committed\non supplychain:\ndocker ps --format \"table {{.Names}}\\t{{.Status}}\\t{{.Ports}}\"\nexport PATH=\"/home/abdul/fabriclab/fabric-samples/bin:$PATH\"\nexport FABRIC_CFG_PATH=\"/home/abdul/fabriclab/fabric-samples/config\"\nexport CORE_PEER_TLS_ENABLED=true\nexport CORE_PEER_LOCALMSPID=\"Org1MSP\"\nexport CORE_PEER_ADDRESS=\"localhost:7051\"\nexport CORE_PEER_MSPCONFIGPATH=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.\ncom/msp\"\nexport CORE_PEER_TLS_ROOTCERT_FILE=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.\ncom/tls/ca.crt\"\npeer lifecycle chaincode querycommitted --channelID supplychain --name \nsupplychaincc\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 7 of 12\n\n=== Page 8 ===\nStep 6: Run Transactions and Inspect Clean Output\nCreate helper scripts env_org1.sh and env_org2.sh inside /home/abdul/fabriclab/fabric-\nsamples/test-network with explicit paths and automatic discovery of ORDERER_CA:\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 8 of 12\n\n=== Page 9 ===\ncd /home/abdul/fabriclab/fabric-samples/test-network\ncat << 'EOF' > /home/abdul/fabriclab/fabric-samples/test-network/env_org1.sh\nexport PATH=\"/home/abdul/fabriclab/fabric-samples/bin:$PATH\"\nexport FABRIC_CFG_PATH=\"/home/abdul/fabriclab/fabric-samples/config\"\nexport CORE_PEER_TLS_ENABLED=true\nexport CORE_PEER_LOCALMSPID=\"Org1MSP\"\nexport CORE_PEER_ADDRESS=\"localhost:7051\"\nexport CORE_PEER_MSPCONFIGPATH=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.\ncom/msp\"\nexport CORE_PEER_TLS_ROOTCERT_FILE=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.\ncom/tls/ca.crt\"\nexport ORG1_TLS=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.\ncom/tls/ca.crt\"\nexport ORG2_TLS=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.\ncom/tls/ca.crt\"\nexport ORDERER_CA=$(find \"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/ordererOrganizations\" -type f \\( -name \"*.pem\" -o -name \n\"*.crt\" \\) | grep -E \"tlscacerts|ca\\.crt\" | head -n 1)\necho \"Active identity: Org1MSP (peer0.org1:7051)\"\nEOF\ncat << 'EOF' > /home/abdul/fabriclab/fabric-samples/test-network/env_org2.sh\nexport PATH=\"/home/abdul/fabriclab/fabric-samples/bin:$PATH\"\nexport FABRIC_CFG_PATH=\"/home/abdul/fabriclab/fabric-samples/config\"\nexport CORE_PEER_TLS_ENABLED=true\nexport CORE_PEER_LOCALMSPID=\"Org2MSP\"\nexport CORE_PEER_ADDRESS=\"localhost:9051\"\nexport CORE_PEER_MSPCONFIGPATH=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org2.example.com/users/Admin@org2.example.\ncom/msp\"\nexport CORE_PEER_TLS_ROOTCERT_FILE=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.\ncom/tls/ca.crt\"\nexport ORG1_TLS=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.\ncom/tls/ca.crt\"\nexport ORG2_TLS=\"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.\ncom/tls/ca.crt\"\nexport ORDERER_CA=$(find \"/home/abdul/fabriclab/fabric-samples/test-\nnetwork/organizations/ordererOrganizations\" -type f \\( -name \"*.pem\" -o -name \n\"*.crt\" \\) | grep -E \"tlscacerts|ca\\.crt\" | head -n 1)\necho \"Active identity: Org2MSP (peer0.org2:9051)\"\nEOF\nLoad Org1MSP, verify ORDERER_CA resolves to an existing file, and define a cc_invoke helper\nfunction that pauses briefly after each invoke so blocks commit before the next transaction:\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 9 of 12\n\n=== Page 10 ===\nsource /home/abdul/fabriclab/fabric-samples/test-network/env_org1.sh\ntest -f \"$ORDERER_CA\" && echo \"CA OK: $ORDERER_CA\"\ncc_invoke() {\n  local args_json=\"$1\"\n  peer chaincode invoke \\\n    -o localhost:7050 \\\n    --ordererTLSHostnameOverride orderer.example.com \\\n    --tls \\\n    --cafile \"$ORDERER_CA\" \\\n    -C supplychain \\\n    -n supplychaincc \\\n    --peerAddresses localhost:7051 \\\n    --tlsRootCertFiles \"$ORG1_TLS\" \\\n    --peerAddresses localhost:9051 \\\n    --tlsRootCertFiles \"$ORG2_TLS\" \\\n    -c \"$args_json\"\n  sleep 2\n}\n1. Register a Batch and Initiate Transfer (Org1MSP)\ncc_invoke '{\"function\":\"RegisterBatch\",\"Args\":\n[\"BATCH101\",\"MEDSKU01\",\"300\",\"Org1MSP\"]}'\ncc_invoke '{\"function\":\"InitiateTransfer\",\"Args\":[\"BATCH101\",\"Org2MSP\",\"300\"]}'\n2. Confirm Handoff (Org2MSP)\nsource /home/abdul/fabriclab/fabric-samples/test-network/env_org2.sh\ncc_invoke '{\"function\":\"ConfirmTransfer\",\"Args\":[\"BATCH101\",\"Org2MSP\"]}'\n3. Recall Batch, Inspect Recalled Batches, and View Clean Audit History\ncc_invoke '{\"function\":\"RecallBatch\",\"Args\":[\"BATCH101\",\"Temperature deviation \nrecorded\"]}'\npeer chaincode query -C supplychain -n supplychaincc -c \n'{\"function\":\"GetRecalledBatches\",\"Args\":[]}' | jq .\npeer chaincode query -C supplychain -n supplychaincc -c \n'{\"function\":\"GetBatchHistory\",\"Args\":[\"BATCH101\"]}' | jq .\npeer chaincode query -C supplychain -n supplychaincc -c \n'{\"function\":\"GetBatchHistory\",\"Args\":[\"BATCH101\"]}' | jq -r 'reverse[] | \"\\\n(.timestamp) | \\(.value.status) | Holder: \\(.value.currentHolder) | Qty: \\\n(.value.quantity) | Tx: \\(.txId[0:10])...\"'\nVerification \u2014 Step 6\nConfirm BATCH101 reflects RECALLED status with Org2MSP as currentHolder and that attempting\na transfer on a recalled batch is rejected:\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 10 of 12\n\n=== Page 11 ===\npeer chaincode query -C supplychain -n supplychaincc -c \n'{\"function\":\"ReadBatch\",\"Args\":[\"BATCH101\"]}' | jq .\npeer chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride \norderer.example.com --tls --cafile \"$ORDERER_CA\" -C supplychain -n supplychaincc -\n-peerAddresses localhost:7051 --tlsRootCertFiles \"$ORG1_TLS\" --peerAddresses \nlocalhost:9051 --tlsRootCertFiles \"$ORG2_TLS\" -c \n'{\"function\":\"InitiateTransfer\",\"Args\":[\"BATCH101\",\"Org2MSP\",\"100\"]}'\nExpected ReadBatch JSON Output:\n{\n  \"batchId\": \"BATCH101\",\n  \"sku\": \"MEDSKU01\",\n  \"quantity\": 300,\n  \"currentHolder\": \"Org2MSP\",\n  \"pendingReceiver\": \"\",\n  \"pendingQuantity\": 0,\n  \"status\": \"RECALLED\",\n  \"recallReason\": \"Temperature deviation recorded\",\n  \"updatedAt\": \"2026-12-14T12:05:05Z\"\n}\nExpected Blocked Transfer Error:\nError: endorsement failure during invoke. response: status:500 message:\"batch \nBATCH101 is RECALLED; further dispatch is blocked\"\nStep 7: Tear Down the Network and Shut Down Cleanly\nWhen you finish demonstrating or practicing your practical exam, shut down the Hyperledger Fabric\nnetwork, remove leftover chaincode containers/images, and close WSL cleanly.\n1. Stop Fabric Network, Containers, and Volumes (UbuntuSupplyChain)\nRun inside your abdul Ubuntu shell:\ncd /home/abdul/fabriclab/fabric-samples/test-network\n./network.sh down\nrm -f env_org1.sh env_org2.sh supplychaincc.tar.gz\ndocker ps -a\ndocker volume prune -f\n(Optional) Remove built chaincode Docker images so the next run rebuilds fresh:\ndocker rmi $(docker images -q \"dev-peer*\") 2>/dev/null || true\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 11 of 12\n\n=== Page 12 ===\n2. Exit Ubuntu and Shut Down WSL 2 (Windows PowerShell)\nType exit in Ubuntu to return to Windows PowerShell, then shut down WSL 2:\nexit\nIn Windows PowerShell:\nwsl --shutdown\nwsl --list --verbose\n(Optional \u2014 Complete Reset) If you ever want to delete the entire UbuntuSupplyChain WSL profile\nand start completely from scratch at Step 1:\nwsl --unregister UbuntuSupplyChain\nVerification \u2014 Step 7\nConfirm no Fabric containers remain running (docker ps -a shows empty) and wsl --list --\nverbose reports Stopped under STATE.\nSupply Chain Management on Hyperledger Fabric (WSL 2 + Fabric CA + Go) Page 12 of 12";
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // Render Markdown cleanly in GitHub style
+    marked.setOptions({
+      gfm: true,
+      breaks: false
+    });
+
+    const container = document.getElementById('markdown-content');
+    container.innerHTML = marked.parse(RAW_MARKDOWN);
+
+    // Highlight code blocks and attach per-block copy buttons
+    container.querySelectorAll('pre').forEach((pre) => {
+      const code = pre.querySelector('code');
+      if (code && window.hljs) {
+        hljs.highlightElement(code);
+      }
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-wrapper';
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'copy-code-btn';
+      copyBtn.textContent = 'Copy';
+      copyBtn.addEventListener('click', () => {
+        const text = code ? code.innerText : pre.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+        });
+      });
+      wrapper.appendChild(copyBtn);
+    });
+
+    // Download the pre-converted TXT file (with blob fallback so it works both hosted and file://)
+    function downloadPdfAsTxt() {
+      const blob = new Blob([CONVERTED_PDF_TXT], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Supply Chain Management on Hyperledger Fabric Setup Guide.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded converted TXT file!');
+    }
+  </script>
+</body>
+</html>
